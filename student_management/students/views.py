@@ -8,6 +8,8 @@ from django.contrib.auth.forms import UserCreationForm
 from django.contrib.auth.decorators import login_required, permission_required
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.contrib import messages
+from django.views import View
+from django.views.generic import ListView, CreateView, UpdateView, DeleteView, TemplateView
 from .forms import StudentForm
 
 # Create your views here.
@@ -191,3 +193,20 @@ def user_register(request):
             form.save()
             return redirect('login')
     return render(request, 'registration/register.html', {'form': form})
+
+#CBV
+#test
+class StudentListView(View):
+    def get(self, request):
+        return render(request, 'students/test.html', {'message': 'This is a GET request.'})
+    def post(self, request):
+        return render(request, 'students/test.html', {'message': 'This is a POST request.'})
+    
+class StudentHomeView(TemplateView):
+    template_name = 'students/home.html'
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['name'] = 'Ekeoma'
+        context['department'] = 'Software Engineering'
+        context['level'] = 400
+        return context
