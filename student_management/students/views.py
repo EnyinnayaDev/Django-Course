@@ -196,7 +196,7 @@ def user_register(request):
 
 #CBV
 #test
-class StudentListView(View):
+class StudentTestView(View):
     def get(self, request):
         return render(request, 'students/test.html', {'message': 'This is a GET request.'})
     def post(self, request):
@@ -210,3 +210,14 @@ class StudentHomeView(TemplateView):
         context['department'] = 'Software Engineering'
         context['level'] = 400
         return context
+    
+class StudentListView(ListView):
+    model = Student
+    template_name = 'students/student_list.html'
+    context_object_name = 'students'
+    queryset = Student.objects.filter(is_active=True).order_by('last_name')
+    def get_queryset(self):
+        if self.request.user.is_superuser:
+            return Student.objects.all().order_by('last_name')
+        return Student.objects.filter(is_active=True).order_by('last_name')
+    
