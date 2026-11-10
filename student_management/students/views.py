@@ -1,4 +1,5 @@
 from django.shortcuts import render, redirect, get_object_or_404
+from django.urls import reverse_lazy
 from django.http import HttpResponse
 from .models import Student
 from django.core.validators import validate_email
@@ -9,7 +10,7 @@ from django.contrib.auth.decorators import login_required, permission_required
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.contrib import messages
 from django.views import View
-from django.views.generic import ListView, CreateView, UpdateView, DeleteView, TemplateView
+from django.views.generic import ListView, CreateView, UpdateView, DeleteView, TemplateView, DetailView
 from .forms import StudentForm
 
 # Create your views here.
@@ -221,3 +222,24 @@ class StudentListView(ListView):
             return Student.objects.all().order_by('last_name')
         return Student.objects.filter(is_active=True).order_by('last_name')
     
+class StudentDetailView(DetailView):
+    model = Student
+    template_name = 'students/student_detail.html'
+    context_object_name = 'student'
+    
+class StudentCreateView(CreateView):
+    model = Student
+    form_class = StudentForm
+    template_name = 'students/student_model_form.html'
+    success_url = reverse_lazy('cbv_student_list')
+    
+class StudentUpdateView(UpdateView):
+    model = Student
+    form_class = StudentForm
+    template_name = 'students/student_model_form.html'
+    success_url = reverse_lazy('cbv_student_list')
+    
+class StudentDeleteView(DeleteView):
+    model = Student
+    template_name = 'students/student_confirm_delete.html'
+    success_url = reverse_lazy('cbv_student_list')

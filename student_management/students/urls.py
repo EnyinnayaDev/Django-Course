@@ -14,5 +14,9 @@ urlpatterns = [
     path("user_register/", user_register, name="user_register"),
     path("test/", StudentTestView.as_view(), name="test"),
     path("home/", StudentHomeView.as_view(), name="home"),
+    path("cbv/detail/<int:pk>/", StudentDetailView.as_view(), name="cbv_student_detail"),
     path("cbv/list/", StudentListView.as_view(), name="cbv_student_list"),
+    path("cbv/create/", StudentCreateView.as_view(), name="cbv_student_create"),
+    path("cbv/update/<int:pk>/", StudentUpdateView.as_view(), name="cbv_student_update"),
+    path("cbv/delete/<int:pk>/", StudentDeleteView.as_view(), name="cbv_student_delete"),
 ]
