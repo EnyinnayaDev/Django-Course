@@ -1,5 +1,5 @@
 from django.shortcuts import render, redirect, get_object_or_404
-from django.urls import reverse_lazy
+from django.urls import reverse_lazy, reverse
 from django.http import HttpResponse
 from .models import Student
 from django.core.validators import validate_email
@@ -7,6 +7,7 @@ from django.core.exceptions import ValidationError
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.forms import UserCreationForm
 from django.contrib.auth.decorators import login_required, permission_required
+from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin, UserPassesTestMixin
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.contrib import messages
 from django.views import View
@@ -198,6 +199,9 @@ def user_register(request):
 #CBV
 #test
 class StudentTestView(View):
+    def dispatch(self, request, *args, **kwargs):
+        print("Student Management System Accessed")
+        return super().dispatch(request, *args, **kwargs)
     def get(self, request):
         return render(request, 'students/test.html', {'message': 'This is a GET request.'})
     def post(self, request):
@@ -212,34 +216,62 @@ class StudentHomeView(TemplateView):
         context['level'] = 400
         return context
     
-class StudentListView(ListView):
+class StudentListView(LoginRequiredMixin, PermissionRequiredMixin, ListView):
     model = Student
     template_name = 'students/student_list.html'
     context_object_name = 'students'
     queryset = Student.objects.filter(is_active=True).order_by('last_name')
+    http_method_names = ['get', 'head']
     def get_queryset(self):
         if self.request.user.is_superuser:
             return Student.objects.all().order_by('last_name')
         return Student.objects.filter(is_active=True).order_by('last_name')
+    permission_required = 'students.view_student'
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['total_students'] = Student.objects.count()
+        context['active_students'] = Student.objects.filter(is_active=True).count()
+        context['inactive_students'] = Student.objects.filter(is_active=False).count()
+        return context
     
-class StudentDetailView(DetailView):
+class StudentDetailView(LoginRequiredMixin, PermissionRequiredMixin, DetailView):
     model = Student
     template_name = 'students/student_detail.html'
     context_object_name = 'student'
+    permission_required = 'students.view_student'
+    def get_queryset(self):
+        if self.request.user.is_superuser:
+            return Student.objects.all()
+        return Student.objects.filter(is_active=True)
     
-class StudentCreateView(CreateView):
+class StudentCreateView( LoginRequiredMixin, PermissionRequiredMixin,CreateView):
     model = Student
     form_class = StudentForm
     template_name = 'students/student_model_form.html'
     success_url = reverse_lazy('cbv_student_list')
+    permission_required = 'students.add_student'
+    def form_valid(self, form):
+        form.instance.is_active = True
+        return super().form_valid(form)
     
-class StudentUpdateView(UpdateView):
+class StudentUpdateView(LoginRequiredMixin, PermissionRequiredMixin, UpdateView):
     model = Student
     form_class = StudentForm
     template_name = 'students/student_model_form.html'
     success_url = reverse_lazy('cbv_student_list')
+    permission_required = 'students.change_student'
+    def get_queryset(self):
+        if self.request.user.is_superuser:
+            return Student.objects.all()
+        return Student.objects.filter(is_active=True)
     
-class StudentDeleteView(DeleteView):
+    def get_success_url(self):
+        return reverse('cbv_student_detail', kwargs={'pk': self.object.pk})
+class StudentDeleteView(LoginRequiredMixin, PermissionRequiredMixin, UserPassesTestMixin, DeleteView):
     model = Student
     template_name = 'students/student_confirm_delete.html'
     success_url = reverse_lazy('cbv_student_list')
+    permission_required = 'students.delete_student'
+    
+    def test_func(self):
+        return self.request.user.groups.filter(name='Administrators').exists() or self.request.user.is_superuser
