@@ -1,9 +1,61 @@
 from rest_framework.decorators import api_view
+from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework import status
+from django.shortcuts import get_object_or_404
+from .serializers import StudentSerializer
+from .models import Student
 
-@api_view(['GET'])
+@api_view(['GET', 'POST'])
 def student_api(request):
-    return Response({"message": "Welcome to the Student API!",
-                     "application": "Student Management System",
-                     "version": "1.0"}, status=status.HTTP_200_OK)
+    if request.method == 'GET':
+        students = Student.objects.all()
+        serializer = StudentSerializer(students, many=True)
+        return Response(serializer.data, status=status.HTTP_200_OK)
+    if request.method == 'POST':
+        serializer = StudentSerializer(data=request.data)
+        if serializer.is_valid():
+            serializer.save()
+            return Response(serializer.data, status=status.HTTP_201_CREATED)
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+    
+@api_view(['GET'])
+def student_detail_api(request, pk):
+    student = get_object_or_404(Student, id=pk)
+    serializer = StudentSerializer(student)
+    return Response(serializer.data, status=status.HTTP_200_OK)
+   
+@api_view(['PUT', 'PATCH'])
+def student_update_api(request, pk):
+    student = get_object_or_404(Student, id=pk)
+    if request.method == 'PUT':
+        serializer = StudentSerializer(student, data=request.data)
+    elif request.method == 'PATCH':
+        serializer = StudentSerializer(student, data=request.data, partial=True)
+    if serializer.is_valid():
+        serializer.save()
+        return Response(serializer.data, status=status.HTTP_200_OK)
+    return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+@api_view(['DELETE'])
+def student_delete_api(request, pk):
+    student = get_object_or_404(Student, id=pk)
+    student.delete()
+    return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+#Class-based views for API
+class StudentAPIView(APIView):
+    def get(self, request):
+        students = Student.objects.all()
+        serializer = StudentSerializer(students, many=True)
+        return Response(serializer.data, status=status.HTTP_200_OK)
+    
+    def post(self, request):
+        serializer = StudentSerializer(data=request.data)
+        if serializer.is_valid():
+            serializer.save()
+            return Response(serializer.data, status=status.HTTP_201_CREATED)
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+    

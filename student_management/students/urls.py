@@ -21,4 +21,8 @@ urlpatterns = [
     path("cbv/update/<int:pk>/", StudentUpdateView.as_view(), name="cbv_student_update"),
     path("cbv/delete/<int:pk>/", StudentDeleteView.as_view(), name="cbv_student_delete"),
     path("api/students/", student_api, name="student_api"),
+    path("api/students/<int:pk>/", student_detail_api, name="student_detail_api"),
+    path("api/students/<int:pk>/update/", student_update_api, name="student_update_api"),
+    path("api/students/<int:pk>/delete/", student_delete_api, name="student_delete_api"),
+    path("api/cbv/students/", StudentAPIView.as_view(), name="student_class_based_api"),
 ]
