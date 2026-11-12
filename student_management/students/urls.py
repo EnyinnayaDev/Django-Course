@@ -1,5 +1,6 @@
 from django.urls import path
 from .views import *
+from .api_views import *
 
 urlpatterns = [
     path("", student_list, name="student_list"),
@@ -19,4 +20,5 @@ urlpatterns = [
     path("cbv/create/", StudentCreateView.as_view(), name="cbv_student_create"),
     path("cbv/update/<int:pk>/", StudentUpdateView.as_view(), name="cbv_student_update"),
     path("cbv/delete/<int:pk>/", StudentDeleteView.as_view(), name="cbv_student_delete"),
+    path("api/students/", student_api, name="student_api"),
 ]
