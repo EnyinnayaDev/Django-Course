@@ -25,4 +25,5 @@ urlpatterns = [
     path("api/students/<int:pk>/update/", student_update_api, name="student_update_api"),
     path("api/students/<int:pk>/delete/", student_delete_api, name="student_delete_api"),
     path("api/cbv/students/", StudentAPIView.as_view(), name="student_class_based_api"),
+    path("api/cbv/students/<int:pk>/", StudentDetailAPIView.as_view(), name="student_detail_class_based_api"),
 ]
