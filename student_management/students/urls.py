@@ -1,6 +1,7 @@
 from django.urls import path
 from .views import *
 from .api_views import *
+from .api_views import StudentListCreateAPIView
 
 urlpatterns = [
     path("", student_list, name="student_list"),
@@ -26,4 +27,6 @@ urlpatterns = [
     path("api/students/<int:pk>/delete/", student_delete_api, name="student_delete_api"),
     path("api/cbv/students/", StudentAPIView.as_view(), name="student_class_based_api"),
     path("api/cbv/students/<int:pk>/", StudentDetailAPIView.as_view(), name="student_detail_class_based_api"),
+    path("api/gcbv/students/", StudentListCreateAPIView.as_view(), name="student_generic_list_create_api"),
+    path("api/gcbv/students/<int:pk>/", StudentRetrieveUpdateDestroyAPIView.as_view(), name="student_generic_retrieve_update_destroy_api"),
 ]
