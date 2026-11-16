@@ -5,11 +5,13 @@ from rest_framework.viewsets import ModelViewSet
 from rest_framework.generics import ListCreateAPIView, RetrieveUpdateDestroyAPIView
 from rest_framework.decorators import action
 from rest_framework.response import Response
+from rest_framework.permissions import IsAuthenticated, IsAdminUser, IsAuthenticatedOrReadOnly, AllowAny
 from rest_framework import status
 from django.shortcuts import get_object_or_404
 from django.db.models import Q
 from .serializers import StudentSerializer
 from .models import Student
+from .permissions import StudentPermission
 
 @api_view(['GET', 'POST'])
 def student_api(request):
@@ -120,6 +122,7 @@ class StudentRetrieveUpdateDestroyAPIView(RetrieveUpdateDestroyAPIView):
 class StudentViewSet(ModelViewSet):
     queryset = Student.objects.all()
     serializer_class = StudentSerializer
+    permission_classes = [StudentPermission]
     
     def get_queryset(self):
         students = Student.objects.all()
@@ -137,7 +140,7 @@ class StudentViewSet(ModelViewSet):
         return students
     
     def perform_create(self, serializer):
-        serializer.save(is_active=True)  # Set is_active to True when creating a new student
+        serializer.save(is_active=True, created_by=self.request.user)  # Set is_active to True and created_by to the current user when creating a new student
         
     def perform_update(self, serializer):
         serializer.save(is_active=False)
