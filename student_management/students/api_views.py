@@ -4,6 +4,7 @@ from rest_framework.generics import ListCreateAPIView, RetrieveUpdateDestroyAPIV
 from rest_framework.response import Response
 from rest_framework import status
 from django.shortcuts import get_object_or_404
+from django.db.models import Q
 from .serializers import StudentSerializer
 from .models import Student
 
@@ -93,6 +94,21 @@ class StudentDetailAPIView(APIView):
 class StudentListCreateAPIView(ListCreateAPIView):
     queryset = Student.objects.all()
     serializer_class = StudentSerializer
+    
+    def get_queryset(self):
+        students = Student.objects.all()
+        level = self.request.query_params.get('level')
+        active =self.request.query_params.get('active')
+        search = self.request.query_params.get('search')
+        if active == 'true':
+            students = students.filter(is_active=True)
+        elif active == 'false':
+            students = students.filter(is_active=False)
+        if level:
+            students = students.filter(level=level)
+        if search:
+            students = students.filter(Q(first_name__icontains=search) | Q(last_name__icontains=search) | Q(email__icontains=search))
+        return students
         
 class StudentRetrieveUpdateDestroyAPIView(RetrieveUpdateDestroyAPIView):
     queryset = Student.objects.all()
