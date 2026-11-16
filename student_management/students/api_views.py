@@ -1,6 +1,9 @@
+from django.db.migrations import serializer
 from rest_framework.decorators import api_view
 from rest_framework.views import APIView
+from rest_framework.viewsets import ModelViewSet
 from rest_framework.generics import ListCreateAPIView, RetrieveUpdateDestroyAPIView
+from rest_framework.decorators import action
 from rest_framework.response import Response
 from rest_framework import status
 from django.shortcuts import get_object_or_404
@@ -113,3 +116,48 @@ class StudentListCreateAPIView(ListCreateAPIView):
 class StudentRetrieveUpdateDestroyAPIView(RetrieveUpdateDestroyAPIView):
     queryset = Student.objects.all()
     serializer_class = StudentSerializer
+    
+class StudentViewSet(ModelViewSet):
+    queryset = Student.objects.all()
+    serializer_class = StudentSerializer
+    
+    def get_queryset(self):
+        students = Student.objects.all()
+        active = self.request.query_params.get('active')
+        level = self.request.query_params.get('level')
+        search = self.request.query_params.get('search')
+        if active == 'true':
+            students = students.filter(is_active=True)
+        elif active == 'false':
+            students = students.filter(is_active=False)
+        if level:
+            students = students.filter(level=level)
+        if search:
+            students = students.filter(Q(first_name__icontains=search) | Q(last_name__icontains=search) | Q(email__icontains=search))
+        return students
+    
+    def perform_create(self, serializer):
+        serializer.save(is_active=True)  # Set is_active to True when creating a new student
+        
+    def perform_update(self, serializer):
+        serializer.save(is_active=False)
+        
+    @action(detail=True, methods=['post'])
+    def deactivate(self, request, pk=None):
+        student = self.get_object()
+        student.is_active = False
+        student.save()
+        return Response({'message': 'Student deactivated successfully.'})
+    
+    @action(detail=True, methods=['post'])
+    def activate(self, request, pk=None):
+        student = self.get_object()
+        student.is_active = True
+        student.save()
+        return Response({'message': 'Student activated successfully.'})
+    
+    @action(detail=False, methods=['get'])
+    def active(self, request):
+        students = Student.objects.filter(is_active=True)
+        serializer = StudentSerializer(students, many=True)
+        return Response(serializer.data)

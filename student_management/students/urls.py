@@ -1,8 +1,11 @@
+from rest_framework.routers import DefaultRouter
 from django.urls import path
 from .views import *
 from .api_views import *
 from .api_views import StudentListCreateAPIView
 
+router = DefaultRouter()
+router.register('viewsets/students', StudentViewSet, basename='student')
 urlpatterns = [
     path("", student_list, name="student_list"),
     path("create/", student_create, name="student_create"),
@@ -30,3 +33,5 @@ urlpatterns = [
     path("api/gcbv/students/", StudentListCreateAPIView.as_view(), name="student_generic_list_create_api"),
     path("api/gcbv/students/<int:pk>/", StudentRetrieveUpdateDestroyAPIView.as_view(), name="student_generic_retrieve_update_destroy_api"),
 ]
+
+urlpatterns += router.urls
