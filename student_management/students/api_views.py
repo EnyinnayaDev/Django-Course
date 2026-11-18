@@ -164,3 +164,11 @@ class StudentViewSet(ModelViewSet):
         students = Student.objects.filter(is_active=True)
         serializer = StudentSerializer(students, many=True)
         return Response(serializer.data)
+    
+    @action(detail=False, methods=['get'])
+    def who_am_i(self, request):
+        user = request.user
+        if user.is_authenticated:
+            return Response({'username': user.username, 'authenticated': True})
+        else:
+            return Response({'message': 'User is not authenticated.'}, status=status.HTTP_401_UNAUTHORIZED)

@@ -1,4 +1,5 @@
 from rest_framework.routers import DefaultRouter
+from rest_framework.authtoken.views import obtain_auth_token
 from django.urls import path
 from .views import *
 from .api_views import *
@@ -32,6 +33,7 @@ urlpatterns = [
     path("api/cbv/students/<int:pk>/", StudentDetailAPIView.as_view(), name="student_detail_class_based_api"),
     path("api/gcbv/students/", StudentListCreateAPIView.as_view(), name="student_generic_list_create_api"),
     path("api/gcbv/students/<int:pk>/", StudentRetrieveUpdateDestroyAPIView.as_view(), name="student_generic_retrieve_update_destroy_api"),
+    path("api/token/", obtain_auth_token, name="api_token_auth"),
 ]
 
 urlpatterns += router.urls
