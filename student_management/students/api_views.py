@@ -172,3 +172,9 @@ class StudentViewSet(ModelViewSet):
             return Response({'username': user.username, 'authenticated': True})
         else:
             return Response({'message': 'User is not authenticated.'}, status=status.HTTP_401_UNAUTHORIZED)
+        
+    @action(detail=False, methods=['post'], permission_classes=[IsAuthenticated])
+    def logout(self, request):
+        from rest_framework.authtoken.models import Token
+        Token.objects.filter(user=request.user).delete()
+        return Response({'message': 'User logged out successfully.'})
