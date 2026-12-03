@@ -82,6 +82,11 @@ REST_FRAMEWORK = {
     'DEFAULT_FILTER_BACKENDS': [
         'django_filters.rest_framework.DjangoFilterBackend',
     ],
+    
+    'DEFAULT_PAGINATION_CLASS': 
+        'students.pagination.StudentPagination',
+
+    'PAGE_SIZE': 10,
 }
 
 from datetime import timedelta
