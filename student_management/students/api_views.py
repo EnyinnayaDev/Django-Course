@@ -9,6 +9,9 @@ from rest_framework.permissions import IsAuthenticated, IsAdminUser, IsAuthentic
 from rest_framework import status
 from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework_simplejwt.exceptions import TokenError
+#Filter and searching
+from rest_framework.filters import SearchFilter, OrderingFilter
+from django_filters.rest_framework import DjangoFilterBackend
 from django.shortcuts import get_object_or_404
 from django.db.models import Q
 from .serializers import StudentSerializer
@@ -125,20 +128,16 @@ class StudentViewSet(ModelViewSet):
     queryset = Student.objects.all()
     serializer_class = StudentSerializer
     permission_classes = [StudentPermission]
+    filter_backends = [ 
+    DjangoFilterBackend,   
+    SearchFilter,
+    OrderingFilter,
+    ]
     filterset_fields = ['level', 'is_active']
+    search_fields = ['first_name', 'last_name', 'email']
+    ordering_fields = ['first_name', 'last_name', 'age', 'level', 'created_at']
+    ordering = ['first_name']  # Default ordering by first name
     
-    def get_queryset(self):
-        students = Student.objects.all()
-        search = self.request.query_params.get('search')
-
-        if search:
-            students = students.filter(
-                Q(first_name__icontains=search) |
-                Q(last_name__icontains=search) |
-                Q(email__icontains=search)
-            )
-
-        return students
     
     def perform_create(self, serializer):
         serializer.save(is_active=True, created_by=self.request.user)  # Set is_active to True and created_by to the current user when creating a new student
