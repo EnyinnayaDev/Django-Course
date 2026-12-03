@@ -7,6 +7,8 @@ from rest_framework.decorators import action
 from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated, IsAdminUser, IsAuthenticatedOrReadOnly, AllowAny
 from rest_framework import status
+from rest_framework_simplejwt.tokens import RefreshToken
+from rest_framework_simplejwt.exceptions import TokenError
 from django.shortcuts import get_object_or_404
 from django.db.models import Q
 from .serializers import StudentSerializer
@@ -178,3 +180,16 @@ class StudentViewSet(ModelViewSet):
         from rest_framework.authtoken.models import Token
         Token.objects.filter(user=request.user).delete()
         return Response({'message': 'User logged out successfully.'})
+    
+    @action(detail=False, methods=['post'], permission_classes=[IsAuthenticated])
+    def logout_jwt(self, request):
+        try:
+            refresh_token = request.data.get('refresh')
+            if not refresh_token:
+                return Response({'error': 'Refresh token is required.'}, status=status.HTTP_400_BAD_REQUEST)
+            else:
+                token = RefreshToken(refresh_token)
+                token.blacklist()
+                return Response({'message': 'User logged out successfully.'})
+        except TokenError:
+            return Response({'error': 'Invalid or expired refresh token'}, status=status.HTTP_400_BAD_REQUEST)

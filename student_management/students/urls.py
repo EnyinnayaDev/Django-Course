@@ -4,6 +4,10 @@ from django.urls import path
 from .views import *
 from .api_views import *
 from .api_views import StudentListCreateAPIView
+from rest_framework_simplejwt.views import (
+    TokenObtainPairView,
+    TokenRefreshView,
+)
 
 router = DefaultRouter()
 router.register('viewsets/students', StudentViewSet, basename='student')
@@ -34,6 +38,8 @@ urlpatterns = [
     path("api/gcbv/students/", StudentListCreateAPIView.as_view(), name="student_generic_list_create_api"),
     path("api/gcbv/students/<int:pk>/", StudentRetrieveUpdateDestroyAPIView.as_view(), name="student_generic_retrieve_update_destroy_api"),
     path("api/token/", obtain_auth_token, name="api_token_auth"),
+    path("api/token/jwt/", TokenObtainPairView.as_view(), name="token_obtain_pair"),
+    path("api/token/jwt/refresh/", TokenRefreshView.as_view(), name="token_refresh"),
 ]
 
 urlpatterns += router.urls
