@@ -129,17 +129,15 @@ class StudentViewSet(ModelViewSet):
     
     def get_queryset(self):
         students = Student.objects.all()
-        active = self.request.query_params.get('active')
-        level = self.request.query_params.get('level')
         search = self.request.query_params.get('search')
-        if active == 'true':
-            students = students.filter(is_active=True)
-        elif active == 'false':
-            students = students.filter(is_active=False)
-        if level:
-            students = students.filter(level=level)
+
         if search:
-            students = students.filter(Q(first_name__icontains=search) | Q(last_name__icontains=search) | Q(email__icontains=search))
+            students = students.filter(
+                Q(first_name__icontains=search) |
+                Q(last_name__icontains=search) |
+                Q(email__icontains=search)
+            )
+
         return students
     
     def perform_create(self, serializer):
