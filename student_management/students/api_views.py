@@ -125,6 +125,7 @@ class StudentViewSet(ModelViewSet):
     queryset = Student.objects.all()
     serializer_class = StudentSerializer
     permission_classes = [StudentPermission]
+    filterset_fields = ['level', 'is_active']
     
     def get_queryset(self):
         students = Student.objects.all()
