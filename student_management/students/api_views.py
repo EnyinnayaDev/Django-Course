@@ -11,6 +11,8 @@ from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework_simplejwt.exceptions import TokenError
 #Filter and searching
 from rest_framework.filters import SearchFilter, OrderingFilter
+#Pagination
+from students.pagination import StudentLimitOffsetPagination, StudentCursorPagination
 from django_filters.rest_framework import DjangoFilterBackend
 from django.shortcuts import get_object_or_404
 from django.db.models import Q
@@ -125,6 +127,7 @@ class StudentRetrieveUpdateDestroyAPIView(RetrieveUpdateDestroyAPIView):
     serializer_class = StudentSerializer
     
 class StudentViewSet(ModelViewSet):
+    pagination_class = StudentCursorPagination
     queryset = Student.objects.all()
     serializer_class = StudentSerializer
     permission_classes = [StudentPermission]
